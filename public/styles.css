@@ -191,6 +191,123 @@ body {
   font-weight: 700;
 }
 
+/* Game: "Put it back". The line is hidden until the script runs, but keeps its space so nothing moves. */
+.entry__game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  max-width: 38rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 1rem;
+  font-size: 0.9375rem;
+  visibility: hidden;
+  animation: settle 0.6s ease-out 0.8s both;
+}
+
+.entry__game.is-ready {
+  visibility: visible;
+}
+
+.game__start {
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game__start:hover {
+  border-color: var(--ink);
+}
+
+.game__timer {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.game__status {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.game__status:empty {
+  display: none;
+}
+
+/* While playing, the headword's letters are empty slots, underlined where each letter goes. */
+.game-slot.is-empty {
+  color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.08em;
+}
+
+.game-slot.is-next {
+  text-decoration-color: var(--ink);
+}
+
+.game-slot.is-placed {
+  display: inline-block;
+  animation: pop 0.25s ease-out;
+}
+
+.game-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* The layer sits in <main> to inherit --word-size, but must not get the entry indent. */
+.entry > .game-layer {
+  margin-left: 0;
+}
+
+.game-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.05em 0.15em;
+  border: 0;
+  border-radius: 0.1em;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: calc(var(--word-size) * 0.6);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition:
+    translate 0.7s cubic-bezier(0.16, 0.84, 0.24, 1),
+    rotate 0.7s cubic-bezier(0.16, 0.84, 0.24, 1);
+}
+
+.game-letter.is-landed {
+  transition: none;
+}
+
+.game-letter:hover {
+  background: color-mix(in srgb, var(--rule) 35%, transparent);
+}
+
+.game-letter.is-wrong {
+  animation: shake 0.3s ease-in-out;
+}
+
+.game__start:focus-visible,
+.game-letter:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
 /* Notice: plain prose sections on the privacy page, headed like the entry's small labels. */
 .notice {
   max-width: 38rem;
@@ -272,6 +389,22 @@ a:focus-visible {
   }
 }
 
+@keyframes pop {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* Uses transform, so it shakes a letter without touching the translate/rotate that position it. */
+@keyframes shake {
+  25% {
+    transform: translateX(-0.08em);
+  }
+  75% {
+    transform: translateX(0.08em);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .entry__word,
   .entry__senses,
@@ -279,7 +412,14 @@ a:focus-visible {
   .entry__origin,
   .entry__about,
   .entry__xref,
-  .notice {
+  .entry__game,
+  .notice,
+  .game-slot.is-placed,
+  .game-letter.is-wrong {
     animation: none;
+  }
+
+  .game-letter {
+    transition: none;
   }
 }
