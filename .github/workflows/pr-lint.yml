@@ -1,4 +1,4 @@
-name: PR title
+name: PR lint
 
 # Runs on its own, not in PR checks, so editing a PR's title or description only re-runs this
 # quick check. synchronize keeps the check present on every new commit, which branch rules need.
@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   prlint:
-    name: PR title
     runs-on: ubuntu-26.04
     steps:
       # The action only reads the title from the event payload, so no checkout is needed.

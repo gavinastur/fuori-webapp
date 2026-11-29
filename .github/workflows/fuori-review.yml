@@ -52,7 +52,7 @@ jobs:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
 
-  # The check to require in branch rules (with "PR title"): passes only when every job above passed or was skipped
+  # The check to require in branch rules (with "prlint"): passes only when every job above passed or was skipped
   # (the preview is skipped on PRs from forks).
   success:
     if: ${{ always() }}
