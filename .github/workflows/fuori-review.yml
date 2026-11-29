@@ -28,6 +28,9 @@ jobs:
     name: Lighthouse (preview)
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-26.04
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.details_url }}
     permissions:
       checks: write
       contents: read
