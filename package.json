@@ -1,7 +1,8 @@
 {
   "name": "fuori-webapp",
   "version": "0.0.1",
-  "description": "",
+  "private": true,
+  "description": "Fuori Limited's website, a static site on Firebase Hosting.",
   "author": "Gavin Astur",
   "type": "module",
   "devDependencies": {
