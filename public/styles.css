@@ -187,10 +187,6 @@ body {
   animation: settle 0.6s ease-out 0.7s both;
 }
 
-.entry__xref a {
-  font-weight: 700;
-}
-
 /* Contact: a cross-reference after the "about" paragraph on the home page. */
 .entry__contact {
   margin-top: 1.5rem;
