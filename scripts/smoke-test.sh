@@ -30,6 +30,7 @@ check_status /robots.txt 200
 check_status /sitemap.xml 200
 check_status /favicon.svg 200
 check_status /og-image.png 200
+check_status /put-it-back.js 200
 check_status /does-not-exist 404
 
 check_header / "content-security-policy: default-src 'self'"
@@ -38,6 +39,7 @@ check_header / "x-content-type-options: nosniff"
 check_header / "referrer-policy:"
 check_header / "permissions-policy:"
 check_header /styles.css "cache-control: public, max-age=3600"
+check_header /put-it-back.js "cache-control: public, max-age=3600"
 check_header /favicon.svg "cache-control: public, max-age=86400"
 
 if ((failures > 0)); then
