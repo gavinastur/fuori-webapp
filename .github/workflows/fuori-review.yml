@@ -1,9 +1,8 @@
 name: PR checks
 
-on:
-  pull_request:
-    # edited re-runs the checks when the PR title changes, so the title check is never stale.
-    types: [opened, edited, synchronize, reopened]
+# The PR title is checked separately (pr-lint.yml), so editing a PR's title or description doesn't
+# re-run these checks.
+on: pull_request
 
 permissions:
   contents: read
@@ -13,14 +12,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  prlint:
-    name: PR title
-    runs-on: ubuntu-26.04
-    steps:
-      # The action only reads the title from the event payload, so no checkout is needed.
-      - name: Lint PR title
-        uses: gavinastur/pr-linter-action@3304fa493b813591c5fd75b688545bbc4ac17648 # v2.0.0
-
   lint:
     name: Lint (Biome)
     runs-on: ubuntu-26.04
@@ -61,11 +52,11 @@ jobs:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
 
-  # The one check to require in branch rules: passes only when every job above passed or was skipped
+  # The check to require in branch rules (with "PR title"): passes only when every job above passed or was skipped
   # (the preview is skipped on PRs from forks).
   success:
     if: ${{ always() }}
-    needs: [prlint, lint, preview]
+    needs: [lint, preview]
     runs-on: ubuntu-26.04
     steps:
       - name: Check required jobs
