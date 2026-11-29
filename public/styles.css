@@ -191,6 +191,13 @@ body {
   font-weight: 700;
 }
 
+/* Contact: a cross-reference after the "about" paragraph on the home page. */
+.entry__contact {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.875rem;
+}
+
 /* Game: "Put it back". The line is hidden until the script runs, but keeps its space so nothing moves. */
 .entry__game {
   display: flex;
