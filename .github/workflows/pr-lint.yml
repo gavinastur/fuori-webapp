@@ -1,15 +1,22 @@
 name: PR lint
 
+# Runs on its own, not in PR checks, so editing a PR's title or description only re-runs this
+# quick check. synchronize keeps the check present on every new commit, which branch rules need.
 on:
   pull_request:
-    types: [opened, edited, reopened]
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   prlint:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: gavinastur/pr-linter-action@3304fa493b813591c5fd75b688545bbc4ac17648 # v2.0.0
+      # The action only reads the title from the event payload, so no checkout is needed.
+      - name: Lint PR title
+        uses: gavinastur/pr-linter-action@3304fa493b813591c5fd75b688545bbc4ac17648 # v2.0.0

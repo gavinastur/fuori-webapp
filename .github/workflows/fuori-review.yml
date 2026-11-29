@@ -1,4 +1,7 @@
 name: PR checks
+
+# The PR title is checked separately (pr-lint.yml), so editing a PR's title or description doesn't
+# re-run these checks.
 on: pull_request
 
 permissions:
@@ -48,3 +51,18 @@ jobs:
             ${{ steps.deploy.outputs.details_url }}/privacy
           configPath: ./lighthouserc.json
           uploadArtifacts: true
+
+  # The check to require in branch rules (with "prlint"): passes only when every job above passed or was skipped
+  # (the preview is skipped on PRs from forks).
+  success:
+    if: ${{ always() }}
+    needs: [lint, preview]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check required jobs
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "One or more required jobs failed or were cancelled"
+          exit 1
+      - name: Report success
+        run: echo "All PR checks passed"
