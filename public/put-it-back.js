@@ -1,5 +1,5 @@
 // Put it back: a small game on the 404 page. The headword "fuori luogo" (out of place) is knocked
-// out of place, and the visitor puts its letters back in order, by pointer or keyboard.
+// out of place, and the visitor puts its letters back in order by clicking or tapping them, or with the keyboard.
 // Nothing runs until the button is pressed. The best time is kept in memory only, so nothing is
 // stored on the visitor's device.
 
@@ -256,7 +256,7 @@ const start = () => {
   window.addEventListener('resize', onResize);
   startButton.textContent = 'Give up';
   timer.textContent = formatTime(0);
-  announce(`Letters scattered. Put them back in order, starting with ${nextChar()}. Press Escape to give up.`);
+  announce(`Letters scattered. Click or tap them in order, starting with ${nextChar()}. Press Escape to give up.`);
   letters[0].focus({ preventScroll: true });
   state.frame = requestAnimationFrame(tick);
 };
