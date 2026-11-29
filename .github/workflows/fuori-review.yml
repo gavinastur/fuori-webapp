@@ -28,7 +28,6 @@ jobs:
     name: Lighthouse (preview)
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-26.04
-    # Each preview shows on the PR as a deployment, with a link to the preview site.
     environment:
       name: preview
       url: ${{ steps.deploy.outputs.details_url }}

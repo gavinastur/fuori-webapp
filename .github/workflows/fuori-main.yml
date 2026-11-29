@@ -22,7 +22,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-26.04
-    # Records each deploy as a GitHub deployment, listed on the repo home page under Deployments.
     environment:
       name: production
       url: https://www.fuori.co.uk
