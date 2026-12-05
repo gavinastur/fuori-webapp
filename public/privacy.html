@@ -15,6 +15,15 @@
     <header class="masthead">
       <a class="masthead__home" href="/"><img class="masthead__mark" src="/favicon.svg" alt="Fuori home" width="32" height="32"></a>
       <span class="masthead__label">Privacy notice</span>
+      <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M9.5 4A8 8 0 1 0 20 14.5 8 8 0 0 1 9.5 4z" />
+        </svg>
+        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
     </header>
     <main class="entry">
       <h1 class="entry__word">privacy</h1>
@@ -92,5 +101,6 @@
       <span>Registered in England and Wales No. 07921434</span>
       <span>&copy; 2012</span>
     </footer>
+    <script type="module" src="/theme-toggle.js"></script>
   </body>
 </html>
