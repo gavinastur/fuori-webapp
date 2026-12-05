@@ -1,24 +1,24 @@
 /* Fuori: the page is a dictionary entry. The headword hangs in the margin, outside the indented entry. */
 
+/* Colours follow color-scheme: the system setting, unless the theme toggle has set data-theme. */
 :root {
   color-scheme: light dark;
-  --page: #eceff1;
-  --ink: #263238;
-  --muted: #4f626b;
-  --rule: #b0bec5;
+  --page: light-dark(#eceff1, #101619);
+  --ink: light-dark(#263238, #eceff1);
+  --muted: light-dark(#4f626b, #a7b6bd);
+  --rule: light-dark(#b0bec5, #37474f);
   --gutter: clamp(1.25rem, 6vw, 5rem);
   --word-size: clamp(4.5rem, 14vw, 12rem);
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #101619;
-    --ink: #eceff1;
-    --muted: #a7b6bd;
-    --rule: #37474f;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 html {
@@ -53,11 +53,53 @@ body {
 }
 
 .masthead__label {
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Theme toggle: shows the moon in light mode and the sun in dark mode, i.e. the theme it switches to. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle[hidden] {
+  display: none;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.theme-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-toggle[aria-pressed="true"] .theme-toggle__moon,
+.theme-toggle[aria-pressed="false"] .theme-toggle__sun {
+  display: none;
 }
 
 /* Entry */
