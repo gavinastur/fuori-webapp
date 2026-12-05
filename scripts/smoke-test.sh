@@ -32,6 +32,7 @@ check_status /favicon.svg 200
 check_status /og-image.png 200
 check_status /put-it-back.js 200
 check_status /winter.js 200
+check_status /theme-toggle.js 200
 check_status /does-not-exist 404
 
 check_header / "content-security-policy: default-src 'self'"
