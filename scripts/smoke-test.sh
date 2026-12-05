@@ -36,6 +36,8 @@ check_status /theme-toggle.js 200
 check_status /does-not-exist 404
 
 check_header / "content-security-policy: default-src 'self'"
+check_header / "content-security-policy: .*script-src 'self' https://static\.cloudflareinsights\.com"
+check_header / "content-security-policy: .*connect-src 'self' https://cloudflareinsights\.com"
 check_header / "strict-transport-security: max-age="
 check_header / "x-content-type-options: nosniff"
 check_header / "referrer-policy:"
