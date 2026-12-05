@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPage, resetRoot } from './page.js';
 
 // A stand-in for matchMedia('(prefers-color-scheme: dark)') whose answer the test can change, like flipping the system setting.

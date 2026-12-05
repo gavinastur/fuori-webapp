@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPage } from './page.js';
 
 // The 404 headword is "fuori luogo": 10 letters, with u and o appearing more than once.

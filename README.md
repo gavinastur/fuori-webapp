@@ -29,7 +29,7 @@ Then `npm ci`.
 | `npm start`        | Serves the site with the Firebase Hosting emulator at http://localhost:5050, applying the headers and 404 handling from `firebase.json` |
 | `npm run smoke`    | Runs the smoke test against the emulator (start it first)                                                                               |
 | `npm run lint`     | Biome check with fixes. `npm run lint:ci` checks without fixing                                                                         |
-| `npm test`         | Runs the unit tests for the scripts in `public/` with Vitest and happy-dom. Tests are in `test/`                                        |
+| `npm test`         | Runs the unit tests in `test/` with Vitest and happy-dom, with coverage in the terminal and at `coverage/index.html`                    |
 | `npm run og-image` | Regenerates `public/og-image.png` from `assets/og-image.svg`                                                                            |
 
 ## CI/CD

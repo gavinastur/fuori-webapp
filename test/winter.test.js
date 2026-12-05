@@ -1,4 +1,3 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPage, resetRoot } from './page.js';
 
 // Loads winter.js on the given local date and returns the DOMContentLoaded handler it registered, if any.
