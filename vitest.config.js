@@ -9,7 +9,7 @@ export default defineConfig({
     // `npm test` shows a summary in the terminal and writes an HTML report to coverage/ (git-ignored).
     coverage: {
       provider: 'v8',
-      include: ['public/**/*.js'],
+      include: ['public/**/*.js', 'scripts/**/*.mjs'],
       reporter: [['text', { skipFull: false }], 'html'],
     },
   },

@@ -8,11 +8,13 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
     "vitest": "5.1.2"
   },
   "scripts": {
-    "start": "firebase emulators:start --only hosting",
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && firebase emulators:start --only hosting",
     "lint": "npm run biome:check:fix",
     "lint:ci": "npm run biome:check",
     "test": "vitest run --coverage",
