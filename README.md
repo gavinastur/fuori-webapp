@@ -47,8 +47,10 @@ PRs are squash-merged, so the PR title becomes the commit message on `main`. Ren
 
 ## Things to know before changing the page
 
-- **Content Security Policy.** `firebase.json` sends `default-src 'self'`, so the page can only load files from its own origin. External
-  fonts, analytics, CDNs and inline `<script>`/`style=""` will be blocked until the policy is updated. The JSON-LD block in
+- **Content Security Policy.** `firebase.json` sends `default-src 'self'`, so the page can only load files from its own origin. The one
+  exception is Cloudflare Web Analytics: `script-src` allows `static.cloudflareinsights.com` and `connect-src` allows
+  `cloudflareinsights.com`. Other external fonts, analytics, CDNs and inline `<script>`/`style=""` will be blocked until the policy is
+  updated. The JSON-LD block in
   `index.html` is fine because it is data, not executed script.
 - **Smoke test.** `scripts/smoke-test.sh` checks for specific headers and paths. If you change headers in `firebase.json` or rename files
   in `public/`, update the script to match, or the deploy check will fail.
@@ -56,7 +58,8 @@ PRs are squash-merged, so the PR title becomes the commit message on `main`. Ren
   for up to that long after a deploy.
 - **Canonical URL.** `index.html`, `privacy.html`, `sitemap.xml`, `robots.txt` and the social image all use `https://www.fuori.co.uk/`.
 - **Clean URLs.** `firebase.json` sets `cleanUrls`, so `privacy.html` is served at `/privacy`. Link to pages without the `.html`.
-- **Privacy notice.** `privacy.html` says the site sets no cookies and loads nothing from other sites. If you add analytics, embeds,
+- **Privacy notice.** `privacy.html` says the site sets no cookies and loads nothing from other sites except Cloudflare Web Analytics,
+  which it describes. If you add more analytics, embeds,
   forms or anything else that collects data, update the notice (and its "Updated" date), and add a cookie banner if it sets
   non-essential cookies.
 - **Design.** All pages are styled as dictionary entries: the headword hangs in the margin and the rest of the entry is indented to
