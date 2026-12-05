@@ -372,10 +372,9 @@ a:focus-visible {
 
 /* Winter: a string of fairy lights hung across the top of the page, running off both edges.
    Bulbs, sockets and cord are all CSS; each bulb sets --bulb and the twinkle fades it.
-   Hidden unless winter.js has set .is-winter on <html>, so without JavaScript the page is unchanged. */
+   winter.js adds the lights in season, so without JavaScript the page is unchanged. */
 
 .lights {
-  display: none;
   --bulb-width: 12px;
   --bulb-height: 28px;
   --bulb-gap: 40px;
@@ -390,10 +389,6 @@ a:focus-visible {
   white-space: nowrap;
   list-style: none;
   pointer-events: none;
-}
-
-.is-winter .lights {
-  display: block;
 }
 
 .lights li {
