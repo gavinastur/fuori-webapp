@@ -50,8 +50,7 @@ PRs are squash-merged, so the PR title becomes the commit message on `main`. Ren
 - **Content Security Policy.** `firebase.json` sends `default-src 'self'`, so the page can only load files from its own origin. The one
   exception is Cloudflare Web Analytics: `script-src` allows `static.cloudflareinsights.com` and `connect-src` allows
   `cloudflareinsights.com`. Other external fonts, analytics, CDNs and inline `<script>`/`style=""` will be blocked until the policy is
-  updated. The JSON-LD block in
-  `index.html` is fine because it is data, not executed script.
+  updated. The JSON-LD block in `index.html` is fine because it is data, not executed script.
 - **Smoke test.** `scripts/smoke-test.sh` checks for specific headers and paths. If you change headers in `firebase.json` or rename files
   in `public/`, update the script to match, or the deploy check will fail.
 - **Caching.** CSS is cached for an hour, SVG and PNG for a day, and file names aren't fingerprinted, so visitors may see an old version
@@ -59,9 +58,8 @@ PRs are squash-merged, so the PR title becomes the commit message on `main`. Ren
 - **Canonical URL.** `index.html`, `privacy.html`, `sitemap.xml`, `robots.txt` and the social image all use `https://www.fuori.co.uk/`.
 - **Clean URLs.** `firebase.json` sets `cleanUrls`, so `privacy.html` is served at `/privacy`. Link to pages without the `.html`.
 - **Privacy notice.** `privacy.html` says the site sets no cookies and loads nothing from other sites except Cloudflare Web Analytics,
-  which it describes. If you add more analytics, embeds,
-  forms or anything else that collects data, update the notice (and its "Updated" date), and add a cookie banner if it sets
-  non-essential cookies.
+  which it describes. If you add more analytics, embeds, forms or anything else that collects data, update the notice (and its "Updated"
+  date), and add a cookie banner if it sets non-essential cookies.
 - **Design.** All pages are styled as dictionary entries: the headword hangs in the margin and the rest of the entry is indented to
   line up with its "u". Colours are CSS custom properties at the top of `styles.css`: charcoal `#263238` ink on `#eceff1` in light mode,
   `#eceff1` on `#101619` in dark mode. All text colours pass WCAG AA in both. Check contrast if you change them.
