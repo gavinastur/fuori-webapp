@@ -19,4 +19,4 @@ jobs:
     steps:
       # The action only reads the title from the event payload, so no checkout is needed.
       - name: Lint PR title
-        uses: gavinastur/pr-linter-action@3304fa493b813591c5fd75b688545bbc4ac17648 # v2.0.0
+        uses: gavinastur/pr-linter-action@0beaac09d471372bb8e1a0d007247cf964a91074 # v2.1.0
