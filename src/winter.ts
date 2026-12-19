@@ -5,7 +5,7 @@
 
 const BULBS = 80;
 
-const isWinter = (date) => date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
+const isWinter = (date: Date) => date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
 
 const hangLights = () => {
   const lights = document.createElement('ul');

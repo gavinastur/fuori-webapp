@@ -5,11 +5,11 @@ export default defineConfig({
     environment: 'happy-dom',
     // describe, it, expect, vi and the hooks are globals, so test files don't import them.
     globals: true,
-    include: ['test/**/*.test.js'],
+    include: ['test/**/*.test.ts'],
     // `npm test` shows a summary in the terminal and writes an HTML report to coverage/ (git-ignored).
     coverage: {
       provider: 'v8',
-      include: ['public/**/*.js', 'scripts/**/*.mjs'],
+      include: ['src/**/*.ts', 'scripts/**/*.mjs'],
       reporter: [['text', { skipFull: false }], 'html'],
     },
   },

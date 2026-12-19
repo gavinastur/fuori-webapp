@@ -1,15 +1,15 @@
-import { loadPage, resetRoot } from './page.js';
+import { loadPage, resetRoot } from './page.ts';
 
 // A stand-in for matchMedia('(prefers-color-scheme: dark)') whose answer the test can change, like flipping the system setting.
-const fakeSystemTheme = (dark) => {
-  const listeners = [];
+const fakeSystemTheme = (dark: boolean) => {
+  const listeners: (() => void)[] = [];
   const query = {
     matches: dark,
-    addEventListener: (_type, listener) => listeners.push(listener),
+    addEventListener: (_type: string, listener: () => void) => listeners.push(listener),
   };
   vi.stubGlobal('matchMedia', () => query);
   return {
-    change: (nowDark) => {
+    change: (nowDark: boolean) => {
       query.matches = nowDark;
       for (const listener of listeners) {
         listener();
@@ -22,8 +22,8 @@ const load = async ({ dark = false, page = 'index.html' } = {}) => {
   loadPage(page);
   const system = fakeSystemTheme(dark);
   vi.resetModules();
-  await import('../public/theme-toggle.js');
-  return { system, button: document.querySelector('.theme-toggle') };
+  await import('../src/theme-toggle.ts');
+  return { system, button: document.querySelector('.theme-toggle') as HTMLButtonElement };
 };
 
 const theme = () => document.documentElement.dataset.theme;
@@ -96,7 +96,7 @@ describe('theme-toggle.js', () => {
     fakeSystemTheme(false);
     vi.resetModules();
 
-    await expect(import('../public/theme-toggle.js')).resolves.toBeDefined();
+    await expect(import('../src/theme-toggle.ts')).resolves.toBeDefined();
     expect(theme()).toBeUndefined();
   });
 });

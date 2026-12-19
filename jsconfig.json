@@ -1,9 +1,0 @@
-{
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "types": ["vitest/globals"]
-  },
-  "include": ["public/**/*.js", "test/**/*.js", "vitest.config.js"]
-}

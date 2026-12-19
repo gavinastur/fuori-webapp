@@ -10,6 +10,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "scripts": {
@@ -19,6 +20,7 @@
     "lint:ci": "npm run biome:check",
     "test": "vitest run --coverage",
     "biome:check": "biome check .",
+    "typecheck": "tsc",
     "biome:check:fix": "biome check --write .",
     "pretty": "biome format --write .",
     "og-image": "rsvg-convert -w 1200 -h 630 assets/og-image.svg -o public/og-image.png",
