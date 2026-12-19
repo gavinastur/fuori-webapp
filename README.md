@@ -4,18 +4,20 @@ The [Fuori Limited](https://www.fuori.co.uk/) website: a small static site serve
 
 ## Layout
 
-| Path                    | What                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `public/`               | The site's source: `index.html`, `privacy.html`, `404.html`, `styles.css`, the scripts, favicon, social image, `robots.txt`, `sitemap.xml` |
-| `scripts/build.mjs`     | Builds `public/` into `dist/`, which is what gets deployed                                                                                 |
-| `assets/og-image.svg`   | Source for `public/og-image.png` (the social preview image)                                                                                |
-| `firebase.json`         | Hosting config: security and cache headers, emulator port                                                                                  |
-| `scripts/smoke-test.sh` | Checks status codes and headers against a URL                                                                                              |
-| `lighthouserc.json`     | Lighthouse CI score thresholds                                                                                                             |
+| Path                    | What                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `public/`               | The site's source: `index.html`, `privacy.html`, `404.html`, `styles.css`, favicon, social image, `robots.txt`, `sitemap.xml` |
+| `src/`                  | The scripts, in TypeScript: `winter.ts`, `theme-toggle.ts`, `put-it-back.ts`                                                  |
+| `scripts/build.mjs`     | Builds `public/` and `src/` into `dist/`, which is what gets deployed                                                         |
+| `assets/og-image.svg`   | Source for `public/og-image.png` (the social preview image)                                                                   |
+| `firebase.json`         | Hosting config: security and cache headers, emulator port                                                                     |
+| `scripts/smoke-test.sh` | Checks status codes and headers against a URL                                                                                 |
+| `lighthouserc.json`     | Lighthouse CI score thresholds                                                                                                |
 
-`npm run build` copies `public/` to `dist/` (git-ignored), minifies the CSS and JS with esbuild under content-hashed names such as
-`styles.ABCD1234.css`, and points the HTML at them. Firebase serves `dist/`, so run the build before `firebase deploy`. Edit files in
-`public/`, never in `dist/`.
+`npm run build` copies `public/` to `dist/` (git-ignored), compiles the scripts in `src/` and minifies them and the CSS with esbuild under
+content-hashed names such as `styles.ABCD1234.css`, and points the HTML at them. The HTML links the scripts as `.js`, and each is built
+from the `.ts` of the same name. esbuild strips the types without checking them: `npm run typecheck` does that. Firebase serves `dist/`, so
+run the build before `firebase deploy`. Edit files in `public/` and `src/`, never in `dist/`.
 
 ## Prerequisites
 
@@ -27,14 +29,15 @@ Then `npm ci`.
 
 ## Scripts
 
-| Command            | What it does                                                                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm start`        | Builds, then serves the site with the Firebase Hosting emulator at http://localhost:5050, applying the headers and 404 handling from `firebase.json` |
-| `npm run build`    | Builds the site into `dist/`                                                                                                                         |
-| `npm run smoke`    | Runs the smoke test against the emulator (start it first)                                                                                            |
-| `npm run lint`     | Biome check with fixes. `npm run lint:ci` checks without fixing                                                                                      |
-| `npm test`         | Runs the unit tests in `test/` with Vitest and happy-dom, with coverage in the terminal and at `coverage/index.html`                                 |
-| `npm run og-image` | Regenerates `public/og-image.png` from `assets/og-image.svg`                                                                                         |
+| Command             | What it does                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`         | Builds, then serves the site with the Firebase Hosting emulator at http://localhost:5050, applying the headers and 404 handling from `firebase.json` |
+| `npm run build`     | Builds the site into `dist/`                                                                                                                         |
+| `npm run smoke`     | Runs the smoke test against the emulator (start it first)                                                                                            |
+| `npm run typecheck` | Type-checks `src/` and `test/` with `tsc`, which writes nothing                                                                                      |
+| `npm run lint`      | Biome check with fixes. `npm run lint:ci` checks without fixing                                                                                      |
+| `npm test`          | Runs the unit tests in `test/` with Vitest and happy-dom, with coverage in the terminal and at `coverage/index.html`                                 |
+| `npm run og-image`  | Regenerates `public/og-image.png` from `assets/og-image.svg`                                                                                         |
 
 ## CI/CD
 
