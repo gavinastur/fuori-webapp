@@ -12,11 +12,13 @@ import { build as esbuild } from 'esbuild';
 export const ASSETS = ['styles.css', 'winter.js', 'theme-toggle.js', 'put-it-back.js'];
 
 // Where an asset is built from: the CSS in public/, the scripts in src/.
-export const sourceOf = (asset, { from = 'public', scripts = 'src' } = {}) =>
+type Folders = { from?: string; to?: string; scripts?: string };
+
+export const sourceOf = (asset: string, { from = 'public', scripts = 'src' }: Folders = {}) =>
   asset.endsWith('.js') ? join(scripts, asset.replace(/\.js$/, '.ts')) : join(from, asset);
 
 // Returns a map of each asset's URL to its hashed URL, e.g. /styles.css -> /styles.ABCD1234.css.
-export const build = async ({ from = 'public', to = 'dist', scripts = 'src' } = {}) => {
+export const build = async ({ from = 'public', to = 'dist', scripts = 'src' }: Folders = {}) => {
   await rm(to, { recursive: true, force: true });
   await cp(from, to, { recursive: true, filter: (source) => !ASSETS.includes(relative(from, source)) });
 
@@ -32,7 +34,7 @@ export const build = async ({ from = 'public', to = 'dist', scripts = 'src' } = 
   });
 
   const assets = new Map(ASSETS.map((asset) => [sourceOf(asset, { from, scripts }), asset]));
-  const urls = new Map();
+  const urls = new Map<string, string>();
   for (const [output, { entryPoint }] of Object.entries(metafile.outputs)) {
     if (entryPoint) {
       urls.set(`/${assets.get(join(entryPoint))}`, `/${relative(to, output)}`);

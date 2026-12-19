@@ -4,7 +4,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ASSETS, build, sourceOf } from '../scripts/build.mjs';
+import { ASSETS, build, sourceOf } from '../scripts/build.ts';
 
 const PAGES = ['index.html', 'privacy.html', '404.html'];
 

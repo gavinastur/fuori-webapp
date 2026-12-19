@@ -14,7 +14,8 @@
     "vitest": "5.1.2"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.ts",
+    "dev": "node scripts/dev.ts",
     "start": "npm run build && firebase emulators:start --only hosting",
     "lint": "npm run biome:check:fix",
     "lint:ci": "npm run biome:check",
