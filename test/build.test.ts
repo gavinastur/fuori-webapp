@@ -4,14 +4,14 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ASSETS, build } from '../scripts/build.mjs';
+import { ASSETS, build, sourceOf } from '../scripts/build.ts';
 
 const PAGES = ['index.html', 'privacy.html', '404.html'];
 
-let to;
-let urls;
+let to: string;
+let urls: Map<string, string>;
 
-const read = (name) => readFileSync(join(to, name), 'utf8');
+const read = (name: string) => readFileSync(join(to, name), 'utf8');
 
 describe('build', () => {
   beforeAll(async () => {
@@ -65,7 +65,7 @@ describe('build', () => {
   });
 
   it('keeps winter.js a classic script for <head>', () => {
-    const winter = read(urls.get('/winter.js'));
+    const winter = read(urls.get('/winter.js') as string);
 
     expect(winter).not.toMatch(/\b(?:import|export)\b/);
     expect(winter).toContain('is-winter');
@@ -73,7 +73,7 @@ describe('build', () => {
 
   it('minifies the assets', () => {
     for (const [url, hashed] of urls) {
-      expect(statSync(join(to, hashed)).size).toBeLessThan(statSync(join('public', url)).size);
+      expect(statSync(join(to, hashed)).size).toBeLessThan(statSync(sourceOf(url.slice(1))).size);
     }
   });
 });

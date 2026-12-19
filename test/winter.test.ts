@@ -1,14 +1,15 @@
-import { loadPage, resetRoot } from './page.js';
+import { loadPage, resetRoot } from './page.ts';
 
 // Loads winter.js on the given local date and returns the DOMContentLoaded handler it registered, if any.
 // The handler is called directly rather than by dispatching the event, so handlers from earlier tests don't run again.
-const runOn = async (year, month, day) => {
+const runOn = async (year: number, month: number, day: number) => {
   vi.setSystemTime(new Date(year, month - 1, day));
   const addEventListener = vi.spyOn(document, 'addEventListener');
   vi.resetModules();
-  await import('../public/winter.js');
+  // winter.ts is a classic script with no exports, so TypeScript can't resolve it as a module. The cast keeps it a plain import.
+  await import('../src/winter.ts' as string);
   const call = addEventListener.mock.calls.find(([type]) => type === 'DOMContentLoaded');
-  return call?.[1];
+  return call?.[1] as (() => void) | undefined;
 };
 
 describe('winter.js', () => {
@@ -33,8 +34,8 @@ describe('winter.js', () => {
     const hangLights = await runOn(year, month, day);
 
     expect(document.documentElement.classList.contains('is-winter')).toBe(true);
-    hangLights();
-    const lights = document.body.firstElementChild;
+    hangLights?.();
+    const lights = document.body.firstElementChild as Element;
     expect(lights.matches('ul.lights')).toBe(true);
     expect(lights.getAttribute('aria-hidden')).toBe('true');
     expect(lights.children).toHaveLength(80);

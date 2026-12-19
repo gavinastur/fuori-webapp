@@ -3,20 +3,49 @@
 // Nothing runs until the button is pressed. The best time is kept in memory only, so nothing is
 // stored on the visitor's device.
 
-const word = document.querySelector('.entry__word');
-const game = document.querySelector('.entry__game');
-const startButton = game?.querySelector('.game__start');
-const timer = game?.querySelector('.game__timer');
-const status = game?.querySelector('.game__status');
+// A module, so these names stay out of the global scope (`status` is also a window property).
+export {};
+
+type Size = { width: number; height: number };
+type Rect = { left: number; top: number; right: number; bottom: number };
+// A letter button, and where it wobbles around. The wobble is set when the game starts, before the letter is used.
+type Letter = HTMLButtonElement & { wobble: { x: number; y: number; angle: number; phase: number } };
+type State = {
+  text: string;
+  slots: HTMLElement[];
+  letters: Letter[];
+  layer: HTMLElement;
+  next: number;
+  placed: number;
+  total: number;
+  startedAt: number;
+  frame: number;
+};
+
+// Any of these can be missing on a page without the game. The guard at the bottom keeps the script inert then, so the
+// functions below only ever run with all of them present, and the types say so.
+const word = document.querySelector<HTMLElement>('.entry__word') as HTMLElement;
+const game = document.querySelector<HTMLElement>('.entry__game') as HTMLElement;
+const startButton = game?.querySelector<HTMLButtonElement>('.game__start') as HTMLButtonElement;
+const timer = game?.querySelector<HTMLElement>('.game__timer') as HTMLElement;
+const status = game?.querySelector<HTMLElement>('.game__status') as HTMLElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const START_LABEL = 'Knock it out of place';
 const MARGIN = 16;
 
-let state = null;
-let best = null;
+let current: State | null = null;
+let best: number | null = null;
 
-const shuffle = (items) => {
+// The game in progress. Everything that calls this runs only while a game is, so a missing one is a bug.
+const running = (): State => {
+  if (!current) {
+    throw new Error('No game in progress');
+  }
+  return current;
+};
+
+const shuffle = <T>(items: T[]): T[] => {
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [items[i], items[j]] = [items[j], items[i]];
@@ -24,19 +53,19 @@ const shuffle = (items) => {
   return items;
 };
 
-const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+const overlaps = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-const formatTime = (ms) => `${(ms / 1000).toFixed(1)} s`;
+const formatTime = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
-const announce = (message) => {
+const announce = (message: string) => {
   status.textContent = message;
 };
 
 // Picks a spot in the viewport that avoids the headword and the letters already placed.
-const findSpot = (size, avoid) => {
+const findSpot = (size: Size, avoid: Rect[]) => {
   const maxX = Math.max(MARGIN, window.innerWidth - size.width - MARGIN);
   const maxY = Math.max(MARGIN, window.innerHeight - size.height - MARGIN);
-  let spot = null;
+  let spot = { x: MARGIN, y: MARGIN };
   for (let attempt = 0; attempt < 40; attempt++) {
     const x = MARGIN + Math.random() * (maxX - MARGIN);
     const y = MARGIN + Math.random() * (maxY - MARGIN);
@@ -49,22 +78,28 @@ const findSpot = (size, avoid) => {
   return spot;
 };
 
-const nextChar = () => state.text[state.next];
+const nextChar = () => {
+  const state = running();
+  return state.text[state.next];
+};
 
 const highlightNextSlot = () => {
+  const state = running();
   for (const slot of state.slots) {
     slot.classList.toggle('is-next', slot.dataset.index === String(state.next));
   }
 };
 
 const skipSpaces = () => {
+  const state = running();
   while (state.next < state.text.length && state.text[state.next] === ' ') {
     state.next++;
   }
 };
 
-const place = (letter) => {
-  const slot = state.slots.find((s) => s.dataset.index === String(state.next));
+const place = (letter: Letter) => {
+  const state = running();
+  const slot = state.slots.find((s) => s.dataset.index === String(state.next)) as HTMLElement;
   slot.classList.remove('is-empty', 'is-next');
   slot.classList.add('is-placed');
 
@@ -90,7 +125,7 @@ const place = (letter) => {
   announce(`${state.placed} of ${state.total} back in place. Next: ${nextChar()}.`);
 };
 
-const reject = (letter) => {
+const reject = (letter: Letter) => {
   letter.classList.remove('is-wrong');
   // Restart the shake animation if the same letter is pressed twice in a row.
   void letter.offsetWidth;
@@ -98,8 +133,8 @@ const reject = (letter) => {
   announce(`Not ${letter.textContent}. Next: ${nextChar()}.`);
 };
 
-const onLetter = (event) => {
-  const letter = event.currentTarget;
+const onLetter = (event: Event) => {
+  const letter = event.currentTarget as Letter;
   if (letter.textContent === nextChar()) {
     place(letter);
   } else {
@@ -108,7 +143,8 @@ const onLetter = (event) => {
 };
 
 // Letters wobble gently around where they landed, unless the visitor prefers reduced motion.
-const tick = (now) => {
+const tick = (now: number) => {
+  const state = current;
   if (!state) {
     return;
   }
@@ -128,18 +164,19 @@ const tick = (now) => {
 };
 
 const restoreWord = () => {
+  const state = running();
   word.textContent = state.text;
   word.removeAttribute('aria-label');
   state.layer.remove();
   cancelAnimationFrame(state.frame);
   document.removeEventListener('keydown', onKeydown);
   window.removeEventListener('resize', onResize);
-  state = null;
+  current = null;
   startButton.textContent = START_LABEL;
 };
 
 const finish = () => {
-  const time = performance.now() - state.startedAt;
+  const time = performance.now() - running().startedAt;
   restoreWord();
   const isBest = best === null || time < best;
   best = isBest ? time : best;
@@ -147,7 +184,7 @@ const finish = () => {
   announce(
     isBest
       ? `Back in place in ${formatTime(time)}. Best this visit.`
-      : `Back in place in ${formatTime(time)}. Best this visit: ${formatTime(best)}.`,
+      : `Back in place in ${formatTime(time)}. Best this visit: ${formatTime(best as number)}.`,
   );
   startButton.textContent = 'Again';
   startButton.focus();
@@ -160,7 +197,7 @@ const giveUp = () => {
   startButton.focus();
 };
 
-function onKeydown(event) {
+function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     giveUp();
   }
@@ -168,7 +205,7 @@ function onKeydown(event) {
 
 // Keep letters inside the viewport if it gets smaller.
 function onResize() {
-  for (const letter of state.letters) {
+  for (const letter of running().letters) {
     if (!letter.isConnected) {
       continue;
     }
@@ -189,8 +226,8 @@ const start = () => {
   // The heading keeps its accessible name while its letters are replaced by empty slots.
   word.setAttribute('aria-label', text);
   word.textContent = '';
-  const slots = [];
-  const letters = [];
+  const slots: HTMLElement[] = [];
+  const letters: Letter[] = [];
   [...text].forEach((char, index) => {
     const slot = document.createElement('span');
     slot.className = 'game-slot';
@@ -204,7 +241,7 @@ const start = () => {
     slot.classList.add('is-empty');
     slots.push(slot);
 
-    const letter = document.createElement('button');
+    const letter = document.createElement('button') as Letter;
     letter.type = 'button';
     letter.className = 'game-letter';
     letter.textContent = char;
@@ -216,12 +253,12 @@ const start = () => {
   // Shuffle so the tab order doesn't spell the answer.
   shuffle(letters);
   layer.append(...letters);
-  word.closest('main').append(layer);
+  (word.closest('main') as HTMLElement).append(layer);
 
   // Start each letter on its slot, then send it somewhere else on the page.
-  const avoid = [wordRect, game.getBoundingClientRect()];
+  const avoid: Rect[] = [wordRect, game.getBoundingClientRect()];
   for (const letter of letters) {
-    const slot = slots.find((s) => s.textContent === letter.textContent && !s.dataset.taken);
+    const slot = slots.find((s) => s.textContent === letter.textContent && !s.dataset.taken) as HTMLElement;
     slot.dataset.taken = 'true';
     const from = slot.getBoundingClientRect();
     const size = { width: letter.offsetWidth, height: letter.offsetHeight };
@@ -235,7 +272,8 @@ const start = () => {
     delete slot.dataset.taken;
   }
 
-  state = { text, slots, letters, layer, next: 0, placed: 0, total: letters.length, startedAt: performance.now() };
+  const state: State = { text, slots, letters, layer, next: 0, placed: 0, total: letters.length, startedAt: performance.now(), frame: 0 };
+  current = state;
   skipSpaces();
   highlightNextSlot();
 
@@ -262,6 +300,6 @@ const start = () => {
 };
 
 if (word && game && startButton && timer && status) {
-  startButton.addEventListener('click', () => (state ? giveUp() : start()));
+  startButton.addEventListener('click', () => (current ? giveUp() : start()));
   game.classList.add('is-ready');
 }

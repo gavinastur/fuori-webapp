@@ -1,29 +1,26 @@
-import { loadPage } from './page.js';
+import { find, loadPage } from './page.ts';
 
 // The 404 headword is "fuori luogo": 10 letters, with u and o appearing more than once.
 const WORD = 'fuori luogo';
 const LETTERS = [...WORD.replace(' ', '')];
 
-let now;
+let now: number;
 
-const headword = () => document.querySelector('.entry__word');
-const startButton = () => document.querySelector('.game__start');
-const status = () => document.querySelector('.game__status').textContent;
-const timer = () => document.querySelector('.game__timer').textContent;
-const letterButtons = () => [...document.querySelectorAll('.game-letter')];
-const press = (char) =>
-  letterButtons()
-    .find((letter) => letter.textContent === char)
-    .click();
+const headword = () => find('.entry__word');
+const startButton = () => find<HTMLButtonElement>('.game__start');
+const status = () => find('.game__status').textContent;
+const timer = () => find('.game__timer').textContent;
+const letterButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.game-letter')];
+const press = (char: string) => (letterButtons().find((letter) => letter.textContent === char) as HTMLButtonElement).click();
 const pressEscape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
 // Puts every letter back, the last one at the given time in milliseconds.
-const solve = (finishAt) => {
+const solve = (finishAt: number) => {
   for (const char of LETTERS.slice(0, -1)) {
     press(char);
   }
   now = finishAt;
-  press(LETTERS.at(-1));
+  press(LETTERS.at(-1) as string);
 };
 
 describe('put-it-back.js', () => {
@@ -38,7 +35,7 @@ describe('put-it-back.js', () => {
     );
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
     vi.resetModules();
-    await import('../public/put-it-back.js');
+    await import('../src/put-it-back.ts');
   });
 
   afterEach(() => {
@@ -49,7 +46,7 @@ describe('put-it-back.js', () => {
   });
 
   it('shows the game once the script has run', () => {
-    expect(document.querySelector('.entry__game').classList.contains('is-ready')).toBe(true);
+    expect(find('.entry__game').classList.contains('is-ready')).toBe(true);
     expect(startButton().textContent).toBe('Knock it out of place');
   });
 
@@ -71,7 +68,7 @@ describe('put-it-back.js', () => {
   it('marks the first slot as next', () => {
     startButton().click();
 
-    const next = document.querySelector('.game-slot.is-next');
+    const next = find('.game-slot.is-next');
     expect(next.dataset.index).toBe('0');
   });
 
@@ -81,7 +78,7 @@ describe('put-it-back.js', () => {
     press('f');
 
     expect(letterButtons()).toHaveLength(LETTERS.length - 1);
-    expect(document.querySelector('.game-slot[data-index="0"]').classList.contains('is-placed')).toBe(true);
+    expect(find('.game-slot[data-index="0"]').classList.contains('is-placed')).toBe(true);
     expect(status()).toBe('1 of 10 back in place. Next: u.');
   });
 
@@ -94,7 +91,7 @@ describe('put-it-back.js', () => {
     expect(
       letterButtons()
         .find((letter) => letter.textContent === 'g')
-        .classList.contains('is-wrong'),
+        ?.classList.contains('is-wrong'),
     ).toBe(true);
     expect(status()).toBe('Not g. Next: f.');
   });
@@ -107,7 +104,7 @@ describe('put-it-back.js', () => {
     }
 
     expect(status()).toBe('5 of 10 back in place. Next: l.');
-    expect(document.querySelector('.game-slot.is-next').dataset.index).toBe('6');
+    expect(find('.game-slot.is-next').dataset.index).toBe('6');
   });
 
   it('puts the headword back and shows the time when every letter is back', () => {
